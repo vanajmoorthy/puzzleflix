@@ -6,7 +6,7 @@
     "start": "node ./src/bin/www",
     "dev": "nodemon ./src/bin/www",
     "db": "node ./src/database.js",
-    "test": "jest src/Test/parsing.test.js src/Test/userSecrets.test.js",
+    "test": "jest src/Test/parsing.test.js src/Test/userSecrets.test.js src/Test/authIdentity.test.js",
     "test:db": "jest src/Test/database.test.js src/Test/queries.test.js"
   },
   "dependencies": {

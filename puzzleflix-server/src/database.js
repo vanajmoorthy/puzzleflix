@@ -63,10 +63,13 @@ const getUsers = (values, callback) => {
 };
 
 // retrieve all users with username containing given string
-const getUsersMatching = (values, callback) => {
-    let query = "SELECT userid, username, avatar FROM users WHERE username REGEXP ?";
+// Escapes LIKE wildcards so user input only ever matches literally
+const escapeLike = (text) => String(text).replace(/[\\%_]/g, (c) => "\\" + c);
 
-    pool.query(query, values, (err, res) => {
+const getUsersMatching = (values, callback) => {
+    let query = "SELECT userid, username, avatar FROM users WHERE username LIKE ? ESCAPE '\\\\'";
+
+    pool.query(query, ["%" + escapeLike(values[0]) + "%"], (err, res) => {
         callback(err, res);
     });
 };
@@ -134,18 +137,33 @@ const getUserBio = (userid, callback) => {
     });
 };
 // update the bio for users
-const updateBio = (values) => {
+const updateBio = (values, callback) => {
     let userid = values[0];
     let bioText = values[1];
     let query = "UPDATE users SET bio = (?) WHERE userid = (?)";
     let newValues = [bioText, userid];
-    pool.query(query, newValues, (err, callback) => {
+    pool.query(query, newValues, (err) => {
         if (err) {
             console.error(err);
             callback(false);
         } else {
             callback(true);
         }
+    });
+};
+
+// Owner lookups for authorisation checks: callback(err, ownerUserid or null)
+const getCommentOwner = (commentid, callback) => {
+    pool.query("SELECT userid FROM comments WHERE commentid = (?)", [commentid], (err, res) => {
+        if (err) return callback(err, null);
+        callback(null, res && res.length ? res[0].userid : null);
+    });
+};
+
+const getPuzzleAuthor = (puzzleid, callback) => {
+    pool.query("SELECT author FROM puzzles WHERE puzzleid = (?)", [puzzleid], (err, res) => {
+        if (err) return callback(err, null);
+        callback(null, res && res.length ? res[0].author : null);
     });
 };
 
@@ -389,7 +407,7 @@ const getElevation = (values, callback) => {
             console.error(err);
         } else {
             // console.log('get the user elevation from the backend ' + res[0].accountelevation);
-            callback(res[0]);
+            callback(res && res.length ? res[0] : null);
         }
     });
 };
@@ -1363,6 +1381,8 @@ module.exports = {
     solvedBefore,
     addComment,
     getComments,
+    getCommentOwner,
+    getPuzzleAuthor,
     calculateRatings,
     updateRatings,
     removeComment,
@@ -1371,6 +1391,7 @@ module.exports = {
     resumeOrNewQueens,
     addPfp,
     getUsersMatching,
+    escapeLike,
     getXp,
     puzzlesByUserFromName,
 };
