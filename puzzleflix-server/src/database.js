@@ -34,13 +34,12 @@ const getCurrentDT = (callback) => {
 
 // Retrieve user by name
 const getAllUsers = (callback) => {
-    let query = "SELECT * FROM users";
+    let query = "SELECT userid, username, avatar FROM users";
 
     pool.query(query, (err, res) => {
-        if (res.length == 0) {
+        if (!res || res.length == 0) {
             err = "No users found";
         }
-        console.log(res);
         callback(res);
     });
 };
@@ -65,7 +64,7 @@ const getUsers = (values, callback) => {
 
 // retrieve all users with username containing given string
 const getUsersMatching = (values, callback) => {
-    let query = "SELECT * FROM users WHERE username REGEXP ?";
+    let query = "SELECT userid, username, avatar FROM users WHERE username REGEXP ?";
 
     pool.query(query, values, (err, res) => {
         callback(err, res);
