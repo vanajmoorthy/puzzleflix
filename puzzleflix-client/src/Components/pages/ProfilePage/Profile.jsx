@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
 
 // Icons
-import { ReactComponent as ImportIcon } from "../../../assets/bx-upload.svg";
+import ImportIcon from "../../../assets/bx-upload.svg?react";
 
 // Styling
 import "./Profile.css";

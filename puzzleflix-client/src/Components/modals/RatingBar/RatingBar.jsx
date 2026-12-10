@@ -7,8 +7,8 @@ import {useEffect, useLayoutEffect} from 'react';
 import "./RatingBar.css";
 
 // Assets  
-import {ReactComponent as StarOutsideIcon} from "./../../../assets/star.svg"
-import {ReactComponent as StarInsideIcon} from "./../../../assets/star-inside.svg"
+import StarOutsideIcon from "./../../../assets/star.svg?react";
+import StarInsideIcon from "./../../../assets/star-inside.svg?react";
 
 function RatingBar(props) {
     const {rating} = props;

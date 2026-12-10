@@ -4,8 +4,8 @@ import "../../../base.css";
 import { useState } from "react";
 import { useEffect } from "react";
 import { useRef } from "react";
-import { ReactComponent as UndoIcon } from "../../../assets/bx-undo.svg";
-import { ReactComponent as RedoIcon } from "../../../assets/bx-redo.svg";
+import UndoIcon from "../../../assets/bx-undo.svg?react";
+import RedoIcon from "../../../assets/bx-redo.svg?react";
 
 const imageSize = 300;
 

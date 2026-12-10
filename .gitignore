@@ -1,5 +1,9 @@
 .DS_Store
+Thumbs.db
+desktop.ini
 env.json
 credentials.txt
 .env
 *.env
+.env.*
+!.env.example

@@ -3,3 +3,8 @@ yarn-error.log
 .nyc_output
 coverage
 build/
+
+# Local environment files (see .env.example)
+.env
+.env.*
+!.env.example

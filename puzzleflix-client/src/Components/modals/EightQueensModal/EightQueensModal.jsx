@@ -15,8 +15,8 @@ import "../../../base.css";
 import "./EightQueensModal.css";
 
 // Icons
-import { ReactComponent as SubmitIcon } from "../../../assets/bx-check.svg";
-import { ReactComponent as Queen } from "../../../assets/queen.svg";
+import SubmitIcon from "../../../assets/bx-check.svg?react";
+import Queen from "../../../assets/queen.svg?react";
 
 function EightQueensModal(props) {
     const {

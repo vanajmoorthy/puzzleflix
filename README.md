@@ -14,12 +14,15 @@ Awarded a grade of a first.
 -   Clone repo 
 -   npm install in both the puzzleflix-client and puzzleflix-server folders
 -   `git pull` if you haven't just cloned or have an old version
+-   Create `puzzleflix-server/.env` from `puzzleflix-server/.env.example` (it is not committed)
 -   ./build.sh in both folder
 
 
 ### Running locally for development
 
 -   Clone repo
+-   Node 20.19+ or 22.12+
+-   Copy `.env.example` to `.env` in both the puzzleflix-client and puzzleflix-server folders and fill in the values
 -   `npm install` in both the puzzleflix-client and puzzleflix-server folders
 -   Run a MariaDB server on the default port of `3306`
 -   `npm run dev` in both the puzzleflix-client and puzzleflix-server folders
@@ -42,10 +45,8 @@ Check number of line of code by running `cloc --exclude-list-file=.clocignore .`
 -   bcrypt
 -   cookie-parser
 -   cors
--   pg
 -   uuid
 -   dotenv
 -   nodemon
--   node-fetch
 -   mysql
 -   jest
