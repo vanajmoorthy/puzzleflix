@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import "./NotFound.css";
-import { ReactComponent as NotFoundSVG } from "../../../assets/not-found.svg";
+import NotFoundSVG from "../../../assets/not-found.svg?react";
 export default function NotFound() {
     return (
         <div className="not-found">

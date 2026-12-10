@@ -15,6 +15,6 @@ export default ({ mode }) => {
         server: {
             port: cPort,
         },
-        build: { minify: "es2020" },
+        build: { target: "es2020" },
     });
 };

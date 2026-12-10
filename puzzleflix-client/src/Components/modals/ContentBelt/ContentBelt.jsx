@@ -11,8 +11,8 @@ import PaginationDropDown from "../PaginationDropDown/PaginationDropDown";
 import PuzzleThumbnail from "../../Thumbnail/Thumbnail";
 
 // Icons & Images
-import { ReactComponent as RightArrow } from "./../../../assets/right-arrow.svg";
-import { ReactComponent as LeftArrow } from "./../../../assets/left-arrow.svg";
+import RightArrow from "./../../../assets/right-arrow.svg?react";
+import LeftArrow from "./../../../assets/left-arrow.svg?react";
 
 function ContentBelt(props) {
     const { name, type, theme } = props;

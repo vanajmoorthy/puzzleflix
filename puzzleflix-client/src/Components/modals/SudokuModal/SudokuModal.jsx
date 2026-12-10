@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRef } from "react";
 
 // Assets
-import { ReactComponent as UndoIcon } from "../../../assets/bx-undo.svg";
-import { ReactComponent as RedoIcon } from "../../../assets/bx-redo.svg";
+import UndoIcon from "../../../assets/bx-undo.svg?react";
+import RedoIcon from "../../../assets/bx-redo.svg?react";
 
 // Styling
 import "./SudokuModal.css";

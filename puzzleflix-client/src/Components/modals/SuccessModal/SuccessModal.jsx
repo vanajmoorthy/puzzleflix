@@ -7,7 +7,7 @@ import "../../../base.css";
 import "./SuccessModal.css";
 
 // Assets 
-import { ReactComponent as CloseIcon } from "../../../assets/bx-x.svg";
+import CloseIcon from "../../../assets/bx-x.svg?react";
 
 // Components 
 import Confetti from "react-confetti";

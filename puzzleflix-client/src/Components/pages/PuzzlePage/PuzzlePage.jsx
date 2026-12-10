@@ -14,12 +14,12 @@ import { Link } from "react-router-dom";
 import "./PuzzlePage.css";
 import "./../../../base.css";
 import LoadingIcon from "../../../assets/Loading.svg";
-import { ReactComponent as StarOutsideIcon } from "./../../../assets/star.svg";
-import { ReactComponent as StarInsideIcon } from "./../../../assets/star-inside.svg";
-import { ReactComponent as ShareIcon } from "../../../assets/bxs-share-alt.svg";
-import { ReactComponent as SubmitIcon } from "../../../assets/bx-check.svg";
-import { ReactComponent as TrashIcon } from "../../../assets/bx-trash.svg";
-import { ReactComponent as ExportIcon } from "../../../assets/bx-download.svg";
+import StarOutsideIcon from "./../../../assets/star.svg?react";
+import StarInsideIcon from "./../../../assets/star-inside.svg?react";
+import ShareIcon from "../../../assets/bxs-share-alt.svg?react";
+import SubmitIcon from "../../../assets/bx-check.svg?react";
+import TrashIcon from "../../../assets/bx-trash.svg?react";
+import ExportIcon from "../../../assets/bx-download.svg?react";
 
 // Components
 import SudokuModal from "../../modals/SudokuModal/SudokuModal";

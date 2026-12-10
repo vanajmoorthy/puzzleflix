@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 //Styling
 import "./InfoTooltip.css";
-import { ReactComponent as InfoIcon } from "../../assets/bx-info-circle.svg";
+import InfoIcon from "../../assets/bx-info-circle.svg?react";
 
 function InfoTooltip(props) {
     const { info } = props;

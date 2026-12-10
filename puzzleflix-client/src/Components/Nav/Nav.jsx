@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import "./nav.css";
 
 // Assets
-import { ReactComponent as Queen } from "../../assets/queen2.svg";
+import Queen from "../../assets/queen2.svg?react";
 import DesktopLogo from "../../assets/logo-full.svg";
 import DesktopLogoWhite from "../../assets/logo-full-white.svg";
 import SearchSvg from "../../assets/search.svg";
