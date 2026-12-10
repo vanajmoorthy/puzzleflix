@@ -261,7 +261,7 @@ router.post("/auth/token", async (req, res) => {
                 if (err) {
                     console.log("Error");
                 } else {
-                    result = eval(JSON.parse(JSON.stringify(result)));
+                    result = JSON.parse(JSON.stringify(result));
 
                     let tokens = jwtTokens.jwtTokens(
                         result[0].userid,

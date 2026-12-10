@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node ./src/bin/www",
     "dev": "nodemon ./src/bin/www",
-    "db": "node ./src/database.js"
+    "db": "node ./src/database.js",
+    "test": "jest src/Test/parsing.test.js",
+    "test:db": "jest src/Test/database.test.js src/Test/queries.test.js"
   },
   "dependencies": {
     "atob": "^2.1.2",

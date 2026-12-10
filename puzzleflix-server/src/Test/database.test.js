@@ -40,7 +40,7 @@ INSERT INTO users (userid, username, fname, sname, email, password, accounteleva
            
           db.getUsers(values,  async (err, result)=> {
 
-             result = eval(JSON.parse(JSON.stringify(result)));
+             result = JSON.parse(JSON.stringify(result));
              expect(result[0].username).toBe(username);
             });
           });
@@ -54,7 +54,7 @@ INSERT INTO users (userid, username, fname, sname, email, password, accounteleva
            
             db.getComments(values, async (err, result)=> {
 
-              result = eval(JSON.parse(JSON.stringify(result)));
+              result = JSON.parse(JSON.stringify(result));
               expect(result[0].comment).toBe("comment1");
             });
           });

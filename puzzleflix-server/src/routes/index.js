@@ -141,7 +141,7 @@ router.post("/login", async (req, res) => {
         const { username, password } = req.body;
 
         db.getUsers([username], async (err, result) => {
-            result = eval(JSON.parse(JSON.stringify(result)));
+            result = JSON.parse(JSON.stringify(result));
 
             if (err) {
                 res.status(500).send(
@@ -201,7 +201,7 @@ router.post("/userdata", authorization.authenticateToken, (req, res) => {
         let username = req.body.username;
 
         db.getUsers([username], async (err, result) => {
-            result = eval(JSON.parse(JSON.stringify(result)));
+            result = JSON.parse(JSON.stringify(result));
 
             if (err) {
                 res.status(500).send(
@@ -222,7 +222,7 @@ router.post("/searchUsers", (req, res) => {
         const { username } = req.body;
 
         db.getUsersMatching([username], async (err, result) => {
-            result = eval(JSON.parse(JSON.stringify(result)));
+            result = JSON.parse(JSON.stringify(result));
 
             // console.log(result);
             if (err) {

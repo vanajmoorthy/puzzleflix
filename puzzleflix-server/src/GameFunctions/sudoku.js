@@ -1,4 +1,5 @@
 const db = require('../database.js');
+const { safeParseStoredJSON } = require('../utils/parseStoredJSON.js');
 
 /* Check if matches solution
 
@@ -17,17 +18,17 @@ const emptyBoard = () => {
 // Check if the puzzle is valid
 const checkValidity = (values) => {
 
-    var inputArray = eval(values);
+    var inputArray = safeParseStoredJSON(values);
 
     // Check if the rows are valid 
-    if (inputArray.length != 9) {
+    if (!Array.isArray(inputArray) || inputArray.length != 9) {
         //console.log("incorrect row count");
         return false;
     } else {
         // Check if the columns are valid
         var correctColumnLength = true;
         for (var i = 0; i < inputArray.length; i++) {
-            if (inputArray[i].length != 9) {
+            if (!Array.isArray(inputArray[i]) || inputArray[i].length != 9) {
                 correctColumnLength = false;
                 break;
             }
@@ -44,10 +45,13 @@ const checkValidity = (values) => {
 
 // Check if the solution is viable
 const checkSolution = (values, callback) => {
-    var solutionArr = eval(values);
+    var solutionArr = safeParseStoredJSON(values);
 
     //  Check if the solution is in the range of the board
-    checkValidity(solutionArr);
+    if (!checkValidity(solutionArr)) {
+        callback(false);
+        return;
+    }
     var rowValid = true;
     // Create a temporary array to store the rows
     var rowElements = [];
@@ -141,7 +145,8 @@ const checkMatch = (solution, correctSolution, callback) => {
 // Export
 module.exports = {
     checkMatch,
-    checkSolution
+    checkSolution,
+    checkValidity
 };
 
 // export function checkSolution(values,callback){

@@ -247,7 +247,6 @@ function ProfilePage(props) {
             const contents = file.target.result;
 
             // Convert to object
-            //const jsonObject = eval(contents);
             const jsonObject = JSON.parse(contents);
 
             // Send imported puzzle data to backend
@@ -263,8 +262,8 @@ function ProfilePage(props) {
                         userid: localStorage.getItem("userid"),
                         accessToken: localStorage.getItem("accessToken"),
                         puzzlename: "A puzzle from " + jsonObject.author_id,
-                        puzzledata: eval(await convertFedPuzzle(jsonObject.puzzle)),
-                        solution: eval(await convertFedPuzzle(jsonObject.solution)),
+                        puzzledata: JSON.parse(convertFedPuzzle(jsonObject.puzzle)),
+                        solution: JSON.parse(convertFedPuzzle(jsonObject.solution)),
                         puzzletype: "sudoku",
                         bgCSS: "RGB(0,255,0)",
                         puzzleImage: "",

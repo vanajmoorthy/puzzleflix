@@ -10,6 +10,7 @@ import "../../../base.css";
 
 // Icons
 import ViewIcon from "./../../../assets/view.png";
+import { parsePuzzleData } from "../../../utils/parsePuzzleData";
 
 const imageSize = 360;
 
@@ -44,7 +45,7 @@ function EightsModal(props) {
     const generatePuzzle = (puzzleArrayString) => {
         let puzzle = [];
 
-        let puzzleArray = eval(JSON.parse(puzzleArrayString));
+        let puzzleArray = parsePuzzleData(puzzleArrayString, 2);
 
         puzzleArray.map((rows, i) => {
             let row = [];

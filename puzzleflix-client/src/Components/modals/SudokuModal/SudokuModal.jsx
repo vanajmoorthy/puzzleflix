@@ -10,6 +10,7 @@ import RedoIcon from "../../../assets/bx-redo.svg?react";
 // Styling
 import "./SudokuModal.css";
 import "../../../base.css";
+import { parsePuzzleData } from "../../../utils/parsePuzzleData";
 
 function SudokuModal(props) {
     const {
@@ -24,7 +25,7 @@ function SudokuModal(props) {
 
     // Renders the sudoku puzzle based on imported puzzle data
     const generatePuzzle = (puzzleArray, puzzleProgress) => {
-        let progress = eval(eval(puzzleProgress));
+        let progress = parsePuzzleData(puzzleProgress, 2);
 
         let puzzle = [];
         progress.map((rows, i) => {

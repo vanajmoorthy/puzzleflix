@@ -30,7 +30,7 @@ describe('Test the mock database with the database functions from database', () 
            
           db.getUsers(values, async (err, result)=> {
 
-             result = eval(JSON.parse(JSON.stringify(result)));
+             result = JSON.parse(JSON.stringify(result));
              expect(result[0].username).toBe(username);
             });
           });
@@ -62,7 +62,7 @@ describe('Test the mock database with the database functions from database', () 
            
             db.getComments(values, async (err, result) => {
 
-              result = eval(JSON.parse(JSON.stringify(result)));
+              result = JSON.parse(JSON.stringify(result));
               expect(result[0].comment).toBe("comment1");
             });
           });

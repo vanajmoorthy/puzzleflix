@@ -8,6 +8,7 @@ import { fullurl } from "../../Config";
 // Styling
 import "./Thumbnail.css"
 import "./../../base.css"
+import { parsePuzzleData } from "../../utils/parsePuzzleData";
 
 
 function Thumbnail(props) {
@@ -91,7 +92,7 @@ function Thumbnail(props) {
     // Eights format
     else if (puzzle.puzzletype == "eights") {
         // Display eights as the solution and not the puzzle
-        const puzzlesolution = eval(puzzle.solution); // Remove this from front end except for eights so people cant see the solution
+        const puzzlesolution = parsePuzzleData(puzzle.solution); // Remove this from front end except for eights so people cant see the solution
         const puzzleImage = fullurl + puzzle.puzzleImage
         
 

@@ -31,6 +31,7 @@ import InfoTooltip from "../../InfoTooltip/InfoTooltip";
 const svg =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAFeElEQVRoQ+2ZgZUUNwyGjwpCKshSAaQClgpyVMBSQUgFDBUkVMCmgkAFDBUAFWSogKSCoI9n3/MJ2ZJnvDkerN7T270dW9IvyZI8d+viO6Nb3xneizPgbz3i5wgPjvBtkXdf+J7wPsnOn1nVnL7w+U74jfA/g+24EneKCAPyF+EnCega2wF/FH41GvxIwAD9NQHl+wgi0n8IPx8FfBTgp2LQNAJhRUYG/myrjq2AOZt/Ce+2GhLcv8i6h8Kc9VW0BTDpS7p59F4WzMlIDOZ7SfvkMJx3KfyTJ1CeUx9I825aC/iFaDo0tP0rz47JIYDsIYAjG/6hsRH5j3sEs3YNYA8s54zIb20tFD4iSX2oUTfoXsAtsPRPotIbUS9IO1kAMPq5RV2gewDj7d8rSonq5Fm+8Tnya9H+LWWVqyIKmHP1tiKNc4SXW5SHEYoSsogatAhTcV8KR4aMg6wjyyz6OclqGhIF/HdhZCkwAnaSDVR0bxjhzLPWq7410DjvThOtPIwAxggrlbw0BiBHAAN76CiLSdFW0Vtrkwt4J4qJriYK1N5BgeGPepAWa9nrtZxZ1uhChpOIctVZXoRrnkTo0gBT29eD3ytEtWA0M68FmJQkuvrsRVLZ2gfYP4Xp0Xk0pIBR/a1McKMl+yzHNve1AB9EoK6ITFB4tnW+rH2AbRW4NXuQSTDIND2RVXW1ANOGiEBJVFAi0iJaDPfhkogsoFp0lIc60rQqWlmLyBi6QEnVfTXAeO6jocU7u2wh+trjkR5p9fpFZHmtpjYj/JhsuQajBhivcu0riVuPjrjl+f+MH73imLes3Ytj9C2LayTZFgI8ySrdeyPpjPC1Rm/Za6W1WVxrnp9Fu+5xkalqdEp/EIE7K43Ubwf5WxdY8xz3AH4gQnGER/930cKevfBrZZg5HNUAb0lLqrh1qzpFWyoxhmw+BeBab8S4ozC1oBw8aCmkpKZIz/8qAGPEJNx6U+EdC557o6WWMTzCkV5aGkE0114eIoNKqcvqxWSIHourt6VZFusqHS1a2RCU0S56QQOWOtAaX3V09/LDpqJlAY62JW0MxpPirTeQ7CEirMNJvXSQDZvaEor1GexNs9Joos30BpN+eSqiz1LAaGVwT1RL+Uf5Q2dS1+BhjZaLCPXm2t7IjFrP3K/Pa9doWbs89BYuABFR6sEXBUShJboMC7llRZ0x5PKAsjkZWiqOztOAy/11F7U8rSOTSNHofwytOdqcspDfusVYExNRIK1bZw2gUyCinh/QgZzWW0wca71dqfbwFmCE4W1dXVvFi0p58JB0PifadAiLeKaLVXNC8+6pVrqg2HoRcAqwGaQFepeiqx3RPHYeYIRSRHSU+Y0ClmmSL61RkquaV4woPvrVUAlGtxnrFRTRRc5SyyIPMPtqYLLX97JGTzlZH94mS6oGKMNwMLVDv6PKy/K0V8sms/eWOiKAOctER79CQQ7FgagAWtPayQw5B2E9OfH7LEy2WNfP0MuCCGAU1XqdgfPzT66naxuL3yf53nPjCs0IUcDYYbUpy+6QpwOAWbIIW5mlt4evkj2AUXIU9m4/YeUB0BEnd834vYAjoClSpPTai0D2A7WDlAZ0jbrAImQNYPbV+nM2DLBkAwZ57UiDoV6QRQdhQNcoOuZe278WMEIwyKqk2kAAzwn4Ip/MuSVxsdgJA3SfPhs4Pz9a3QG2AEYxRh6F73oWDnrOfz9wdG/WXKnfCjgL4pxNwt5bjbW4t7wNuaZzFGCEkpYAJwKjgAOUDOqZ1ppOHQk4K6LQXCbwa1Od1AXkS+Gt1f5kEbY8C/h9Ys57zoTyndaSfs/FbR4NsjTsFBFuptRNPzwDvukInFr/OcKn9vBNy/8EzkQ0TBBWt60AAAAASUVORK5CYII";
 import EmptyIcon from "./../../../assets/empty.png";
+import { parsePuzzleData } from "../../../utils/parsePuzzleData";
 
 function PuzzlePage(props) {
     let [searchParams, setSearchParams] = useSearchParams();
@@ -595,7 +596,7 @@ function PuzzlePage(props) {
                 return false;
             }
         } else if (puzzle.puzzletype == "eights") {
-            let puzzleObject = eval(eval(puzzleObjectProgress));
+            let puzzleObject = parsePuzzleData(puzzleObjectProgress, 2);
             let flag = true;
             let count = 1;
 
@@ -794,7 +795,7 @@ function PuzzlePage(props) {
             author_id: puzzle.username,
             group: puzzle.group,
             puzzle: await convertPuzzleToString(puzzle.puzzledata),
-            solution: await convertPuzzleToString(eval(puzzle.solution)),
+            solution: await convertPuzzleToString(parsePuzzleData(puzzle.solution)),
             difficulty: puzzle.difficulty,
         };
 

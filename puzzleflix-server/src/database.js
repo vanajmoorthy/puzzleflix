@@ -4,6 +4,7 @@ const pool = require("./queries.js");
 // import { checkSolution } from './GameFunctions/sudoku.js';
 const checkSolution = require("./GameFunctions/sudoku.js");
 const { resolve } = require("dns");
+const { safeParseStoredJSON } = require("./utils/parseStoredJSON.js");
 
 // Current Date Time
 const getCurrentDT = (callback) => {
@@ -128,7 +129,7 @@ const getUserBio = (userid, callback) => {
             console.log("User cannot be found!");
             callback(null);
         } else {
-            res = eval(JSON.parse(JSON.stringify(res[0])));
+            res = JSON.parse(JSON.stringify(res[0]));
             callback(res);
         }
     });
@@ -420,7 +421,7 @@ const puzzleCreation = (values) => {
         } else {
             console.log("Puzzle creation saved");
 
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             console.table(res[0]);
         }
     });
@@ -507,7 +508,7 @@ const getPuzzleID = (id, callback) => {
             }
             // Success - return one result with the name
             res[0].progress = res[0].puzzledata;
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res[0]);
         }
     });
@@ -526,7 +527,7 @@ const getPuzzleName = (id, callback) => {
                 callback(null);
             }
             // Success - return all results with name
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -534,7 +535,14 @@ const getPuzzleName = (id, callback) => {
 
 const formatFedPuzzleJson = (puzzles, callback) => {
     for (puzzle of puzzles) {
-        puzzle.puzzledata = eval(puzzle.puzzledata);
+        puzzle.puzzledata = safeParseStoredJSON(puzzle.puzzledata);
+
+        if (!Array.isArray(puzzle.puzzledata)) {
+            // Unparseable or malformed stored data: never execute it, just skip it
+            puzzle.puzzledata = null;
+            puzzle.puzzle = null;
+            continue;
+        }
 
         let newpuzzledata = [];
         for (row of puzzle.puzzledata) {
@@ -568,7 +576,7 @@ const getPuzzleDifficulty = (difficulty, callback) => {
                 callback(null);
             }
             //Success - return all results with name
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -591,7 +599,7 @@ const getPuzzleSolutionID = (id, callback) => {
                 callback(null);
             }
             // Success
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -614,7 +622,7 @@ const puzzlesByUser = (id, callback) => {
                 callback(null);
             }
             // Success
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -659,7 +667,7 @@ const puzzlesByUserFrom = (id, start, count, mode, callback) => {
                 console.log(res);
                 callback(null);
             } else {
-                res = eval(JSON.parse(JSON.stringify(res)));
+                res = JSON.parse(JSON.stringify(res));
 
                 start = parseInt(start);
                 count = parseInt(count);
@@ -691,7 +699,7 @@ const puzzlesByUserFromName = (id, start, count, mode, callback) => {
     // Get userid
     getUsers(id, function (err, res) {
         if (!err) {
-            res = eval(JSON.parse(JSON.stringify(res)))[0].userid;
+            res = JSON.parse(JSON.stringify(res))[0].userid;
             console.log("id", res);
             puzzlesByUserFrom(res, start, count, mode, function (callback2) {
                 console.log("yay");
@@ -789,7 +797,7 @@ const addPuzzle = (values, callback) => {
             }
         } else {
             console.log("Added Puzzle");
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             console.table(res);
             callback(true);
         }
@@ -847,9 +855,7 @@ const calculateRatings = (puzzleid, callback) => {
                     callback([false, null]);
                     console.log("puzzle not found");
                 } else {
-                    result = eval(
-                        JSON.parse(JSON.stringify(result[0].puzzleRating))
-                    );
+                    result = JSON.parse(JSON.stringify(result[0].puzzleRating));
                     callback([true, result]);
                 }
             });
@@ -1012,7 +1018,7 @@ const getComments = (pid, callback) => {
         if (err) {
             callback(null);
         } else {
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -1069,7 +1075,7 @@ const resumeOrNew = (values, callback) => {
             // No puzzle
             callback([false, null]);
         } else {
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
 
             res[0].progress = res[0].puzzledata;
             let progress = res[0].progress;
@@ -1081,7 +1087,7 @@ const resumeOrNew = (values, callback) => {
 
                     callback([false, res[0]]);
                 } else {
-                    res2 = eval(JSON.parse(JSON.stringify(res2)));
+                    res2 = JSON.parse(JSON.stringify(res2));
 
                     // Progress found
                     // Insert P name and color
@@ -1128,7 +1134,7 @@ const getResumables = (uid, callback) => {
         if (err) {
             callback(null);
         } else {
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -1174,7 +1180,7 @@ const getResumablesFrom = (uid, start, count, mode, callback) => {
                 console.log(res);
                 callback(null);
             } else {
-                res = eval(JSON.parse(JSON.stringify(res)));
+                res = JSON.parse(JSON.stringify(res));
                 start = parseInt(start);
                 count = parseInt(count);
 
@@ -1205,7 +1211,7 @@ const getSolved = (uid, callback) => {
         if (err) {
             callback(null);
         } else {
-            res = eval(JSON.parse(JSON.stringify(res)));
+            res = JSON.parse(JSON.stringify(res));
             callback(res);
         }
     });
@@ -1251,7 +1257,7 @@ const getSolvedFrom = (uid, start, count, mode, callback) => {
                 console.log(res);
                 callback(null);
             } else {
-                res = eval(JSON.parse(JSON.stringify(res)));
+                res = JSON.parse(JSON.stringify(res));
                 start = parseInt(start);
                 count = parseInt(count);
 
@@ -1314,7 +1320,7 @@ const initDB = async () => {
 const formatPuzzleJSON = (puzzles, callback) => {
     if (puzzles[0] != undefined) {
         for (puzzle of puzzles) {
-            puzzle.puzzledata = eval(puzzle.puzzledata);
+            puzzle.puzzledata = safeParseStoredJSON(puzzle.puzzledata);
         }
         callback(puzzles);
     } else {

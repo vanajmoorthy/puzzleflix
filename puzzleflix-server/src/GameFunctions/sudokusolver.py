@@ -1,10 +1,13 @@
+import json
+
 maxRow, maxColumn = 9, 9
 
 #= [['0' for _ in range(9)] for _ in range(9)]
 board = [["0" for _ in range(9)] for _ in range(9)]
 
 def populateBoard(boardString):
-    board = eval(boardString)
+    # json.loads only accepts data; eval would run any Python in the string
+    board = json.loads(boardString)
     return board
 
 def backtrack(i, j):
