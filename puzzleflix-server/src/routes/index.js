@@ -18,6 +18,7 @@ const pool = require("../queries.js");
 const jwtTokens = require("./../middleware/token");
 const authorization = require("./../middleware/authorization");
 const sudokusolver = require("./../GameFunctions/sudokusolver");
+const { selfUser, searchUser, userForViewer } = require("./../utils/sanitiseUser");
 
 const { origins, axiosConfig } = require("./config");
 
@@ -148,7 +149,7 @@ router.post("/login", async (req, res) => {
                     "Incorrect Credentials! Please check fields!"
                 );
             } else {
-                if (result.rowCount == 0) {
+                if (!result || result.length == 0) {
                     res.status(500).send("Username is not registered!");
                 } else {
                     const validPassword = await bcrypt.compare(
@@ -166,8 +167,8 @@ router.post("/login", async (req, res) => {
                         res.cookie("refresh_token", tokens.refreshToken, {
                             httpOnly: true,
                         });
-                        delete result.password;
-                        tokens.user = result[0];
+                        // Only the user's own safe fields: never the password hash
+                        tokens.user = selfUser(result[0]);
 
                         // Log in
                         db.userLoginTime(username);
@@ -208,7 +209,8 @@ router.post("/userdata", authorization.authenticateToken, (req, res) => {
                     "Incorrect Credentials! Please check fields!"
                 );
             } else {
-                res.json(result[0]);
+                // Email and other private fields only for the user's own profile
+                res.json(userForViewer(result[0], req.user && req.user.userid));
             }
         });
     } catch (err) {
@@ -225,10 +227,10 @@ router.post("/searchUsers", (req, res) => {
             result = JSON.parse(JSON.stringify(result));
 
             // console.log(result);
-            if (err) {
+            if (err || !Array.isArray(result)) {
                 result = [];
             }
-            res.json(result);
+            res.json(result.map(searchUser));
         });
     } catch (err) {
         res.status(200).send([]);
