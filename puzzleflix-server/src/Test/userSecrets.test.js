@@ -48,7 +48,10 @@ const mockQuery = jest.fn((sql, values, cb) => {
     if (userSelect) {
         const columns = userSelect[1].split(",").map((c) => c.trim());
         let rows = USERS;
-        if (/username REGEXP/i.test(sql)) rows = USERS.filter((u) => new RegExp(vals[0]).test(u.username));
+        if (/username LIKE/i.test(sql)) {
+            const needle = vals[0].replace(/^%|%$/g, "").replace(/\\(.)/g, "$1");
+            rows = USERS.filter((u) => u.username.includes(needle));
+        }
         else if (/WHERE username = \?/i.test(sql)) rows = USERS.filter((u) => u.username === vals[0]);
         else if (/WHERE userid = \?/i.test(sql)) rows = USERS.filter((u) => u.userid === vals[0]);
         return cb(null, rows.map((r) => project(r, columns)));
@@ -137,7 +140,7 @@ describe("POST /api/searchUsers (no auth)", () => {
     });
 
     test("the SQL never selects password or *", () => {
-        const sqls = mockQuery.mock.calls.map((c) => c[0]).filter((q) => /REGEXP/.test(q));
+        const sqls = mockQuery.mock.calls.map((c) => c[0]).filter((q) => /FROM users WHERE username LIKE/.test(q));
         expect(sqls.length).toBeGreaterThan(0);
         for (const q of sqls) {
             expect(q).not.toMatch(/\*/);

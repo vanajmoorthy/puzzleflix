@@ -10,7 +10,6 @@ const path = require("path");
 
 const sharp = require("sharp");
 const fs = require("fs");
-const atob = require("atob");
 
 //custom functions
 const db = require("./../database");
@@ -61,14 +60,22 @@ if (environment == "LOCAL") {
 
 //-----------------------------------------------------------
 
-//decodes token
-const parseJwt = (token) => {
-    try {
-        return JSON.parse(atob(token.split(".")[1]));
-    } catch (e) {
-        return null;
-    }
+// User identity always comes from the verified Authorization header token
+// (req.user, set by authorization.authenticateToken). Never trust a user id
+// or token sent in the request body.
+
+// Elevation 2 = moderator: may remove any comment or puzzle (matches the client UI)
+const MODERATOR_ELEVATION = 2;
+
+// callback(err, true/false): is the verified user the owner, or a moderator?
+const canModify = (userid, ownerUserid, callback) => {
+    if (ownerUserid != null && ownerUserid === userid) return callback(null, true);
+    db.getElevation([userid], (row) => {
+        callback(null, !!row && Number(row.accountelevation) >= MODERATOR_ELEVATION);
+    });
 };
+
+const MAX_SEARCH_LENGTH = 50;
 
 router.get("/test", async (req, res) => {
     res.send({ "everyhing": "working fine" });
@@ -185,8 +192,9 @@ router.post("/login", async (req, res) => {
 // update the bio for the user
 router.post("/updateBio", authorization.authenticateToken, (req, res) => {
     try {
-        db.updateBio([userid, bioText], async (err, res) => {
-            if (callback == false) {
+        const bioText = typeof req.body.bio === "string" ? req.body.bio.slice(0, 200) : "";
+        db.updateBio([req.user.userid, bioText], (ok) => {
+            if (ok == false) {
                 res.status(500).send("bio is not updated");
             } else {
                 res.status(200).json("Success");
@@ -222,8 +230,11 @@ router.post("/userdata", authorization.authenticateToken, (req, res) => {
 router.post("/searchUsers", (req, res) => {
     try {
         const { username } = req.body;
+        if (typeof username !== "string" || username.length === 0) {
+            return res.json([]);
+        }
 
-        db.getUsersMatching([username], async (err, result) => {
+        db.getUsersMatching([username.slice(0, MAX_SEARCH_LENGTH)], async (err, result) => {
             result = JSON.parse(JSON.stringify(result));
 
             // console.log(result);
@@ -239,6 +250,16 @@ router.post("/searchUsers", (req, res) => {
 
 // Get paginated and sorted puzzles for content belt
 router.post("/paginatedpuzzle", (req, res) => {
+    // Lists tied to the current user need a verified token
+    const personalTypes = ["progresspuzzles", "solveagain", "yourpuzzles"];
+    let verifiedUserid = null;
+    if (personalTypes.includes(req.body.type)) {
+        const auth = authorization.verifyRequestToken(req);
+        if (auth.error) {
+            return res.status(auth.status).json({ error: auth.error });
+        }
+        verifiedUserid = auth.user.userid;
+    }
 
     // For retreiving from all puzzles
     if (req.body.type == "puzzles" || req.body.type == "eights") {
@@ -261,7 +282,7 @@ router.post("/paginatedpuzzle", (req, res) => {
     }
     // For retrieving from puzzles user has progress in
     else if (req.body.type == "progresspuzzles") {
-        let userid = parseJwt(req.body.accessToken).userid;
+        let userid = verifiedUserid;
         db.getResumablesFrom(
             userid,
             req.body.index,
@@ -281,7 +302,7 @@ router.post("/paginatedpuzzle", (req, res) => {
     }
     // For retrieving from puzzles user has already solved
     else if (req.body.type == "solveagain") {
-        let userid = parseJwt(req.body.accessToken).userid;
+        let userid = verifiedUserid;
         db.getSolvedFrom(
             userid,
             req.body.index,
@@ -301,7 +322,7 @@ router.post("/paginatedpuzzle", (req, res) => {
     }
     // For retreiving from puzzles the user has created
     else if (req.body.type == "yourpuzzles") {
-        let userid = parseJwt(req.body.accessToken).userid;
+        let userid = verifiedUserid;
         db.puzzlesByUserFrom(
             userid,
             req.body.index,
@@ -345,7 +366,7 @@ router.post("/paginatedpuzzle", (req, res) => {
 
 //get the users current progress on a given puzzle
 router.post("/puzzleprogress", authorization.authenticateToken, (req, res) => {
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
 
     db.resumeOrNew([userid, req.body.puzzleid], (callback) => {
         if (callback[1] === null) {
@@ -380,7 +401,7 @@ router.post(
     authorization.authenticateToken,
     (req, res) => {
         let puzzle = req.body.puzzle;
-        let userid = parseJwt(req.body.accessToken).userid;
+        let userid = req.user.userid;
         values = [
             userid,
             puzzle.puzzleid,
@@ -404,7 +425,7 @@ router.post(
 // Add a puzzle to database - create puzzle handler
 router.post("/addPuzzle", authorization.authenticateToken, (req, res) => {
     let puzzle = req.body;
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
     if (puzzle.puzzletype == "sudoku") {
         let board = JSON.parse(JSON.stringify(puzzle.puzzledata));
         sudokusolver.runSolver(board, (callback) => {
@@ -471,20 +492,25 @@ router.post("/addPuzzle", authorization.authenticateToken, (req, res) => {
 // delete a puzzle
 router.post("/deletePuzzle", authorization.authenticateToken, (req, res) => {
     let data = req.body;
-    let values = [data.puzzleid];
-    db.deletePuzzle(values, (callback) => {
-        if (callback === null) {
-            res.status(500).send(new Error("FAILURE"));
-        } else {
-            res.status(200).send("Success");
-        }
+    db.getPuzzleAuthor(data.puzzleid, (err, author) => {
+        if (err) return res.status(500).send(new Error("FAILURE"));
+        if (author === null) return res.status(404).json({ error: "Puzzle not found" });
+        canModify(req.user.userid, author, (err2, allowed) => {
+            if (!allowed) return res.status(403).json({ error: "Not allowed to delete this puzzle" });
+            db.deletePuzzle([data.puzzleid], (callback) => {
+                if (callback === null) {
+                    res.status(500).send(new Error("FAILURE"));
+                } else {
+                    res.status(200).send("Success");
+                }
+            });
+        });
     });
 });
 
 // get user's elevation
 router.post("/getElevation", authorization.authenticateToken, (req, res) => {
-    let data = req.body;
-    let values = [data.userid];
+    let values = [req.user.userid];
     db.getElevation(values, (callback) => {
         if (callback === null) {
             res.status(500).send(new Error("FAILURE"));
@@ -496,8 +522,7 @@ router.post("/getElevation", authorization.authenticateToken, (req, res) => {
 
 // Retrieves XP for a particular user 
 router.post("/getLevel", authorization.authenticateToken, (req, res) => {
-    let data = req.body;
-    let values = [data.userid];
+    let values = [req.user.userid];
 
     db.getXp(values, (callback) => {
         if (callback === null) {
@@ -512,7 +537,7 @@ router.post("/getLevel", authorization.authenticateToken, (req, res) => {
 router.post("/addRating", authorization.authenticateToken, (req, res) => {
     let data = req.body;
     let puzzledata = JSON.stringify(data.puzzle.puzzledata);
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
 
     let values = [data.userrating, userid, data.puzzleid, puzzledata];
 
@@ -542,7 +567,7 @@ router.post("/getRating", (req, res) => {
 // Adds a comment object for a particular puzzle 
 router.post("/addComment", authorization.authenticateToken, (req, res) => {
     let data = req.body;
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
 
     let values = [
         // commentID, userID, puzzleID, date, comment
@@ -565,16 +590,21 @@ router.post("/addComment", authorization.authenticateToken, (req, res) => {
 // Handles deleting a comment from a puzzle 
 router.post("/removeComment", authorization.authenticateToken, (req, res) => {
     let data = req.body;
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
 
-    let values = [userid, data.commentid];
-
-    db.removeComment(values, (callback) => {
-        if (callback === null) {
-            res.status(500).send(new Error("FAILURE"));
-        } else {
-            res.status(200).send("Success");
-        }
+    db.getCommentOwner(data.commentid, (err, owner) => {
+        if (err) return res.status(500).send(new Error("FAILURE"));
+        if (owner === null) return res.status(404).json({ error: "Comment not found" });
+        canModify(userid, owner, (err2, allowed) => {
+            if (!allowed) return res.status(403).json({ error: "Not allowed to remove this comment" });
+            db.removeComment([userid, data.commentid], (callback) => {
+                if (callback === null) {
+                    res.status(500).send(new Error("FAILURE"));
+                } else {
+                    res.status(200).send("Success");
+                }
+            });
+        });
     });
 });
 
@@ -595,7 +625,7 @@ router.post("/getcomments", authorization.authenticateToken, (req, res) => {
 router.post("/submitPuzzle", authorization.authenticateToken, (req, res) => {
     let data = req.body;
     let hasSolvedBefore = data.hasSolvedBefore;
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
 
 
     if (!hasSolvedBefore) {
@@ -625,9 +655,9 @@ router.post("/submitPuzzle", authorization.authenticateToken, (req, res) => {
 });
 
 // check if the puzzle has been solved before
-router.post("/solvedBefore", (req, res) => {
+router.post("/solvedBefore", authorization.authenticateToken, (req, res) => {
     let data = req.body;
-    let userid = parseJwt(req.body.accessToken).userid;
+    let userid = req.user.userid;
 
     db.solvedBefore([userid, data.puzzleid], (callback) => {
         res.status(200).send(callback[0]);
@@ -664,7 +694,7 @@ const upload = multer({ storage: storage });
 router.post("/changePfp", authorization.authenticateToken, (req, res) => {
     let data = req.body;
 
-    let values = [data.url, data.userid];
+    let values = [data.url, req.user.userid];
 
     db.addPfp(values, (callback) => {
         if (callback === null) {
@@ -675,7 +705,7 @@ router.post("/changePfp", authorization.authenticateToken, (req, res) => {
     });
 });
 
-router.post("/upload", upload.single("image"), async function (req, res) {
+router.post("/upload", authorization.authenticateToken, upload.single("image"), async function (req, res) {
     if (!req.file) {
         return res.status(400).send("No file uploaded");
     }

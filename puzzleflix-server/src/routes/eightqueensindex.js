@@ -92,7 +92,7 @@ router.post("/move", authorization.authenticateToken, async (req, res) => {
                             res.status(500).send([false, "Invalid Move"]);
                         } else {
                             values = [
-                                puzzle.userid,
+                                req.user.userid,
                                 puzzle.puzzleid,
                                 JSON.stringify(puzzle.puzzledata),
                                 0,
@@ -132,7 +132,7 @@ router.post("/move", authorization.authenticateToken, async (req, res) => {
                             res.status(500).send([false, "Invalid Move"]);
                         } else {
                             values = [
-                                puzzle.userid,
+                                req.user.userid,
                                 puzzle.puzzleid,
                                 JSON.stringify(puzzle.puzzledata),
                                 0,

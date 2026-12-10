@@ -54,6 +54,10 @@ function ContentBelt(props) {
             const res = await Axios({
                 method: "POST",
                 withCredentials: true,
+                // The server verifies this header for the personal lists
+                headers: localStorage.getItem("accessToken")
+                    ? { Authorization: "Bearer " + localStorage.getItem("accessToken") }
+                    : {},
                 url: `${fullurl}/paginatedpuzzle`,
                 data: {
                     userid: localStorage.getItem("userid"),
